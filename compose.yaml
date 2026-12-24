@@ -1,0 +1,31 @@
+services:
+  messenger:
+    build: .
+    environment:
+      HOST: 0.0.0.0
+      PORT: 8790
+      GANI_DATA_DIR: /data
+      GANI_HTTPS: "1"
+      GANI_ICE_SERVERS: ${GANI_ICE_SERVERS:-[]}
+    volumes:
+      - messenger-data:/data
+    restart: unless-stopped
+  proxy:
+    image: caddy:2
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      GANI_DOMAIN: ${GANI_DOMAIN:?Set GANI_DOMAIN to your domain}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - messenger
+    restart: unless-stopped
+volumes:
+  messenger-data:
+  caddy-data:
+  caddy-config:
