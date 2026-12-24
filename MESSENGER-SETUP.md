@@ -23,3 +23,13 @@ GitHub Pages serves static files only. This feature requires a persistent Node s
 Voice/video uses WebRTC and requests device permissions only when the user starts or accepts a call. Set `GANI_ICE_SERVERS` to a JSON array of your authorized STUN/TURN server configurations for cross-network calls. No external ICE service is configured by default. Use short-lived TURN credentials in a production deployment. Test with two actual devices over HTTPS.
 
 The app's existing demo market data and other v40 modules remain unchanged. This candidate does not include a public deployment or production acceptance.
+
+## HTTPS hosting with Docker Compose
+
+On a server you control, point a domain's DNS to the server and allow inbound TCP 80 and 443. Install Docker with Compose. Set `GANI_DOMAIN` to that domain in the server's environment or a private `.env` file, then run:
+
+```sh
+docker compose up -d --build
+```
+
+Caddy obtains and renews the HTTPS certificate. The SQLite database is kept in the private `messenger-data` volume. Back up that volume consistently and test restoration before accepting real users. The proxy is the only public service. Configure `GANI_ICE_SERVERS` privately if required. A domain and an existing server are needed; this configuration does not purchase hosting.
